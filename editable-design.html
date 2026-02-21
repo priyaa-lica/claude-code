@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Editable Tee Ad Design</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Passion+One:wght@700&family=Russo+One&family=Black+Ops+One&family=Bungee&family=Permanent+Marker&family=Alfa+Slab+One&family=Bangers&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a1a2e;
+    min-height: 100vh;
+    display: flex;
+    font-family: 'Anton', sans-serif;
+    color: #fff;
+  }
+
+  /* ── Controls Panel ── */
+  .controls-panel {
+    width: 300px;
+    min-height: 100vh;
+    background: #12121f;
+    border-right: 1px solid #2a2a40;
+    padding: 24px 20px;
+    overflow-y: auto;
+    flex-shrink: 0;
+  }
+
+  .controls-panel h2 {
+    font-family: 'Anton', sans-serif;
+    font-size: 20px;
+    color: #fff;
+    margin-bottom: 6px;
+    letter-spacing: 1px;
+  }
+
+  .controls-panel .subtitle {
+    font-family: sans-serif;
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 24px;
+    font-weight: 400;
+  }
+
+  .control-section {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #2a2a40;
+  }
+
+  .control-section:last-child { border-bottom: none; }
+
+  .control-section h3 {
+    font-family: sans-serif;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #aaa;
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+
+  .control-row {
+    margin-bottom: 12px;
+  }
+
+  .control-row label {
+    font-family: sans-serif;
+    font-size: 12px;
+    color: #ccc;
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .control-row select,
+  .control-row input[type="text"],
+  .control-row input[type="color"],
+  .control-row input[type="number"],
+  .control-row input[type="range"] {
+    width: 100%;
+    padding: 8px 10px;
+    background: #1e1e32;
+    border: 1px solid #3a3a55;
+    border-radius: 6px;
+    color: #fff;
+    font-family: sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .control-row select:focus,
+  .control-row input:focus {
+    border-color: #667eea;
+  }
+
+  .control-row select option { background: #1e1e32; }
+
+  .control-row input[type="color"] {
+    height: 38px;
+    padding: 4px;
+    cursor: pointer;
+  }
+
+  .color-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .color-row input[type="color"] {
+    width: 48px;
+    flex-shrink: 0;
+  }
+
+  .color-row span {
+    font-family: monospace;
+    font-size: 12px;
+    color: #aaa;
+  }
+
+  .upload-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border: none;
+    border-radius: 6px;
+    color: #fff;
+    font-family: sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.2s;
+  }
+
+  .upload-btn:hover { opacity: 0.85; }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid #3a3a55;
+    border-radius: 6px;
+    color: #aaa;
+    font-family: sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+    margin-top: 8px;
+  }
+
+  .reset-btn:hover { border-color: #667eea; color: #fff; }
+
+  #imageUpload { display: none; }
+
+  /* ── Canvas Area ── */
+  .canvas-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    min-height: 100vh;
+  }
+
+  /* ── Ad Design ── */
+  .ad-design {
+    width: 600px;
+    background: #1565C0;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .ad-inner {
+    padding: 40px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* rainbow stripe band */
+  .stripe-band {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) rotate(-5deg);
+    width: 140%;
+    height: 200px;
+    display: flex;
+    flex-direction: column;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .stripe-band .stripe {
+    flex: 1;
+  }
+
+  .stripe-band .stripe:nth-child(1) { background: #E53935; }
+  .stripe-band .stripe:nth-child(2) { background: #FF7043; }
+  .stripe-band .stripe:nth-child(3) { background: #FFB300; }
+  .stripe-band .stripe:nth-child(4) { background: #66BB6A; }
+  .stripe-band .stripe:nth-child(5) { background: #42A5F5; }
+  .stripe-band .stripe:nth-child(6) { background: #5C6BC0; }
+  .stripe-band .stripe:nth-child(7) { background: #AB47BC; }
+
+  /* headline */
+  .headline {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .headline [contenteditable] {
+    outline: none;
+    cursor: text;
+    border-radius: 4px;
+    transition: box-shadow 0.2s;
+    padding: 2px 4px;
+  }
+
+  .headline [contenteditable]:hover {
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+  }
+
+  .headline [contenteditable]:focus {
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.5);
+  }
+
+  .headline-top {
+    font-size: 18px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #fff;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .headline-main {
+    font-size: 52px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #FFD600;
+    line-height: 1.05;
+    display: block;
+  }
+
+  /* product area */
+  .product-area {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 0 -20px;
+  }
+
+  .product-image-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .product-image-wrap img {
+    width: 300px;
+    max-width: 100%;
+    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.4));
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .product-image-wrap img:hover {
+    transform: scale(1.02);
+  }
+
+  .product-image-wrap .img-hint {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0,0,0,0.7);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-family: sans-serif;
+    font-size: 11px;
+    color: #ccc;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+  }
+
+  .product-image-wrap:hover .img-hint {
+    opacity: 1;
+  }
+
+  .badge-area {
+    position: relative;
+  }
+
+  .badge {
+    width: 130px;
+    height: 130px;
+    background: #FFD600;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transform: rotate(12deg);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+
+  .badge-text {
+    color: #1a1a2e;
+    font-size: 22px;
+    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 10px;
+  }
+
+  .badge-text [contenteditable] {
+    outline: none;
+    cursor: text;
+    border-radius: 4px;
+  }
+
+  .badge-text [contenteditable]:focus {
+    box-shadow: 0 0 0 2px rgba(0,0,0,0.2);
+  }
+
+  /* cta */
+  .cta-area {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    margin-top: 24px;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    background: #FFD600;
+    color: #1a1a2e;
+    font-family: inherit;
+    font-size: 28px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    padding: 12px 50px;
+    border: none;
+    border-radius: 4px;
+    cursor: text;
+    outline: none;
+    transition: box-shadow 0.2s;
+  }
+
+  .cta-btn:hover {
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+  }
+
+  .cta-btn:focus {
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.5);
+  }
+
+  /* editable hint */
+  .edit-hint {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: rgba(0,0,0,0.8);
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: sans-serif;
+    font-size: 12px;
+    color: #aaa;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  .edit-hint span { color: #667eea; }
+
+  /* responsive */
+  @media (max-width: 1000px) {
+    body { flex-direction: column; }
+    .controls-panel {
+      width: 100%;
+      min-height: auto;
+      border-right: none;
+      border-bottom: 1px solid #2a2a40;
+    }
+    .canvas-area { padding: 20px; }
+    .ad-design { width: 100%; max-width: 600px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Controls Panel ── -->
+<aside class="controls-panel">
+  <h2>Design Controls</h2>
+  <p class="subtitle">Click any text on the design to edit it directly</p>
+
+  <div class="control-section">
+    <h3>Typography</h3>
+    <div class="control-row">
+      <label>Heading Font</label>
+      <select id="fontHeading">
+        <option value="'Anton', sans-serif">Anton</option>
+        <option value="'Bebas Neue', sans-serif">Bebas Neue</option>
+        <option value="'Oswald', sans-serif">Oswald</option>
+        <option value="'Passion One', sans-serif">Passion One</option>
+        <option value="'Russo One', sans-serif">Russo One</option>
+        <option value="'Black Ops One', sans-serif">Black Ops One</option>
+        <option value="'Bungee', sans-serif">Bungee</option>
+        <option value="'Permanent Marker', cursive">Permanent Marker</option>
+        <option value="'Alfa Slab One', serif">Alfa Slab One</option>
+        <option value="'Bangers', cursive">Bangers</option>
+      </select>
+    </div>
+    <div class="control-row">
+      <label>Headline Size</label>
+      <input type="range" id="headlineSize" min="28" max="72" value="52">
+    </div>
+    <div class="control-row">
+      <label>Sub-heading Size</label>
+      <input type="range" id="subheadSize" min="10" max="32" value="18">
+    </div>
+  </div>
+
+  <div class="control-section">
+    <h3>Colors</h3>
+    <div class="control-row">
+      <label>Background Color</label>
+      <div class="color-row">
+        <input type="color" id="bgColor" value="#1565C0">
+        <span id="bgColorHex">#1565C0</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Headline Color</label>
+      <div class="color-row">
+        <input type="color" id="headlineColor" value="#FFD600">
+        <span id="headlineColorHex">#FFD600</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Sub-heading Color</label>
+      <div class="color-row">
+        <input type="color" id="subheadColor" value="#FFFFFF">
+        <span id="subheadColorHex">#FFFFFF</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Badge Color</label>
+      <div class="color-row">
+        <input type="color" id="badgeColor" value="#FFD600">
+        <span id="badgeColorHex">#FFD600</span>
+      </div>
+    </div>
+    <div class="control-row">
+      <label>Button Color</label>
+      <div class="color-row">
+        <input type="color" id="btnColor" value="#FFD600">
+        <span id="btnColorHex">#FFD600</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="control-section">
+    <h3>Product Image</h3>
+    <button class="upload-btn" onclick="document.getElementById('imageUpload').click()">
+      Upload New Image
+    </button>
+    <input type="file" id="imageUpload" accept="image/*">
+    <button class="reset-btn" id="resetImage">Reset to Default</button>
+    <div class="control-row" style="margin-top: 12px;">
+      <label>Image Size</label>
+      <input type="range" id="imgSize" min="150" max="450" value="300">
+    </div>
+  </div>
+
+  <div class="control-section">
+    <h3>Stripe Band</h3>
+    <div class="control-row">
+      <label>Band Rotation</label>
+      <input type="range" id="stripeRotation" min="-30" max="30" value="-5">
+    </div>
+    <div class="control-row">
+      <label>Show Stripes</label>
+      <select id="stripeToggle">
+        <option value="flex">Visible</option>
+        <option value="none">Hidden</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="control-section">
+    <h3>Badge</h3>
+    <div class="control-row">
+      <label>Badge Rotation</label>
+      <input type="range" id="badgeRotation" min="-30" max="30" value="12">
+    </div>
+    <div class="control-row">
+      <label>Badge Size</label>
+      <input type="range" id="badgeSize" min="80" max="180" value="130">
+    </div>
+  </div>
+</aside>
+
+<!-- ── Canvas Area ── -->
+<main class="canvas-area">
+  <div class="ad-design" id="adDesign">
+    <div class="ad-inner">
+      <!-- Rainbow Stripe Band -->
+      <div class="stripe-band" id="stripeBand">
+        <div class="stripe"></div>
+        <div class="stripe"></div>
+        <div class="stripe"></div>
+        <div class="stripe"></div>
+        <div class="stripe"></div>
+        <div class="stripe"></div>
+        <div class="stripe"></div>
+      </div>
+
+      <!-- Headline -->
+      <div class="headline">
+        <span class="headline-top" id="headlineTop" contenteditable="true">YOUR LAUNDRY CAN WAIT.</span>
+        <span class="headline-main" id="headlineMain" contenteditable="true">$12 TEES ARE HERE.</span>
+      </div>
+
+      <!-- Product + Badge -->
+      <div class="product-area">
+        <div class="product-image-wrap">
+          <img id="productImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 450'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%23E53935'/%3E%3Cstop offset='100%25' stop-color='%23C62828'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M100,40 L60,80 L10,70 L30,140 L30,410 C30,430 50,450 70,450 L330,450 C350,450 370,430 370,410 L370,140 L390,70 L340,80 L300,40 C280,30 260,25 200,25 C140,25 120,30 100,40Z' fill='url(%23g)'/%3E%3Cpath d='M100,40 C120,80 160,100 200,100 C240,100 280,80 300,40 C280,30 260,25 200,25 C140,25 120,30 100,40Z' fill='%23B71C1C' opacity='0.3'/%3E%3Ctext x='200' y='260' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='28' font-weight='bold' fill='%23FFD600'%3ETHINK FASTA%3C/text%3E%3Ctext x='200' y='300' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='28' font-weight='bold' fill='%23FFD600'%3EEAT PASTA%3C/text%3E%3Cellipse cx='200' cy='200' rx='40' ry='35' fill='%23FFE0B2' opacity='0.9'/%3E%3Cellipse cx='185' cy='192' rx='6' ry='7' fill='%231a1a2e'/%3E%3Cellipse cx='215' cy='192' rx='6' ry='7' fill='%231a1a2e'/%3E%3Cpath d='M190,210 Q200,220 210,210' stroke='%231a1a2e' stroke-width='2' fill='none'/%3E%3Cpath d='M170,175 L155,155' stroke='%231a1a2e' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M175,170 L165,148' stroke='%231a1a2e' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M230,175 L245,155' stroke='%231a1a2e' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M225,170 L235,148' stroke='%231a1a2e' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" alt="Product T-Shirt">
+          <span class="img-hint">Click "Upload New Image" to swap</span>
+        </div>
+        <div class="badge-area">
+          <div class="badge" id="badge">
+            <div class="badge-text">
+              <span contenteditable="true" id="badgeText">THIS WEEK ONLY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-area">
+        <span class="cta-btn" id="ctaBtn" contenteditable="true">SHOP NOW</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="edit-hint">
+  <span>Click</span> any text to edit &middot; Use panel to adjust styles
+</div>
+
+<script>
+(function() {
+  // ── Element refs ──
+  const adDesign     = document.getElementById('adDesign');
+  const headlineTop  = document.getElementById('headlineTop');
+  const headlineMain = document.getElementById('headlineMain');
+  const productImg   = document.getElementById('productImg');
+  const badge        = document.getElementById('badge');
+  const badgeText    = document.getElementById('badgeText');
+  const ctaBtn       = document.getElementById('ctaBtn');
+  const stripeBand   = document.getElementById('stripeBand');
+
+  const defaultImgSrc = productImg.src;
+
+  // ── Typography controls ──
+  document.getElementById('fontHeading').addEventListener('change', function() {
+    const font = this.value;
+    headlineTop.style.fontFamily = font;
+    headlineMain.style.fontFamily = font;
+    badgeText.style.fontFamily = font;
+    ctaBtn.style.fontFamily = font;
+  });
+
+  document.getElementById('headlineSize').addEventListener('input', function() {
+    headlineMain.style.fontSize = this.value + 'px';
+  });
+
+  document.getElementById('subheadSize').addEventListener('input', function() {
+    headlineTop.style.fontSize = this.value + 'px';
+  });
+
+  // ── Color controls ──
+  function bindColor(inputId, hexId, callback) {
+    const input = document.getElementById(inputId);
+    const hex = document.getElementById(hexId);
+    input.addEventListener('input', function() {
+      hex.textContent = this.value.toUpperCase();
+      callback(this.value);
+    });
+  }
+
+  bindColor('bgColor', 'bgColorHex', function(v) {
+    adDesign.style.background = v;
+  });
+
+  bindColor('headlineColor', 'headlineColorHex', function(v) {
+    headlineMain.style.color = v;
+  });
+
+  bindColor('subheadColor', 'subheadColorHex', function(v) {
+    headlineTop.style.color = v;
+  });
+
+  bindColor('badgeColor', 'badgeColorHex', function(v) {
+    badge.style.background = v;
+  });
+
+  bindColor('btnColor', 'btnColorHex', function(v) {
+    ctaBtn.style.background = v;
+  });
+
+  // ── Image upload ──
+  document.getElementById('imageUpload').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      productImg.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById('resetImage').addEventListener('click', function() {
+    productImg.src = defaultImgSrc;
+  });
+
+  document.getElementById('imgSize').addEventListener('input', function() {
+    productImg.style.width = this.value + 'px';
+  });
+
+  // ── Stripe controls ──
+  document.getElementById('stripeRotation').addEventListener('input', function() {
+    stripeBand.style.transform = 'translate(-50%, -50%) rotate(' + this.value + 'deg)';
+  });
+
+  document.getElementById('stripeToggle').addEventListener('change', function() {
+    stripeBand.style.display = this.value;
+  });
+
+  // ── Badge controls ──
+  document.getElementById('badgeRotation').addEventListener('input', function() {
+    badge.style.transform = 'rotate(' + this.value + 'deg)';
+  });
+
+  document.getElementById('badgeSize').addEventListener('input', function() {
+    const v = this.value;
+    badge.style.width = v + 'px';
+    badge.style.height = v + 'px';
+  });
+
+  // ── Hide hint after first interaction ──
+  const hint = document.querySelector('.edit-hint');
+  document.addEventListener('click', function() {
+    if (hint) {
+      hint.style.transition = 'opacity 0.5s';
+      hint.style.opacity = '0';
+      setTimeout(function() { hint.remove(); }, 500);
+    }
+  }, { once: true });
+})();
+</script>
+</body>
+</html>
